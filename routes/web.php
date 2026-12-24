@@ -10,6 +10,7 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
+// Rotas para usuários não autenticados
 Route::middleware('guest')->group(function () {
 
     Route::get('/register', [AuthController::class, 'register'])
@@ -27,15 +28,21 @@ Route::middleware('guest')->group(function () {
 
 });
 
+// Rotas para usuários autenticados
 Route::middleware('auth')->group(function () {
 
+    // Categorias
     Route::resource('categorias', CategoriaController::class);
 
+    // Produtos
     Route::resource('produtos', ProdutoController::class);
 
+    // Movimentações de estoque
     Route::resource('movimentacoes', MovimentacaoController::class)
-        ->parameters(['movimentacoes' => 'movimentacao']);
+        ->parameters(['movimentacoes' => 'movimentacao'])
+        ->only(['index', 'create', 'store', 'show']);
 
+    // Logout
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
 

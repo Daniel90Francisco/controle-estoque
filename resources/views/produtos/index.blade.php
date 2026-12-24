@@ -10,6 +10,10 @@
     </form>
 @endauth
 
+<a href="{{ route('movimentacoes.create') }}">
+    Registrar Movimentação
+</a>
+
 <a href="{{ route('produtos.create') }}">
     Cadastrar Produto
 </a>
