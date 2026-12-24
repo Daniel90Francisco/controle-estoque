@@ -1,5 +1,15 @@
 <h1>Lista de Produtos</h1>
 
+@auth
+    <p>Bem-vindo, {{ Auth::user()->name }}!</p>
+
+    <form method="POST" action="{{ route('logout') }}">
+        @csrf
+
+        <button type="submit">Sair</button>
+    </form>
+@endauth
+
 <a href="{{ route('produtos.create') }}">
     Cadastrar Produto
 </a>
