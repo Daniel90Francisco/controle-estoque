@@ -7,20 +7,63 @@ use Illuminate\Http\Request;
 use App\Models\Produto;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\DB;
+use App\Models\User;
 
 class MovimentacaoController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+public function index(Request $request)
 {
-    $movimentacoes = Movimentacao::with(['produto', 'usuario'])
+    $filtros = $request->validate([
+        'produto_id' => 'nullable|exists:produtos,id',
+        'tipo' => 'nullable|in:entrada,saida',
+        'user_id' => 'nullable|exists:users,id',
+        'data_inicio' => 'nullable|date_format:Y-m-d',
+        'data_fim' => 'nullable|date_format:Y-m-d|after_or_equal:data_inicio'
+    ]);
+
+    $consulta = Movimentacao::with(['produto', 'usuario']);
+
+    if (!empty($filtros['produto_id'])) {
+        $consulta->where('produto_id', $filtros['produto_id']);
+    }
+
+    if (!empty($filtros['tipo'])) {
+        $consulta->where('tipo', $filtros['tipo']);
+    }
+
+    if (!empty($filtros['user_id'])) {
+        $consulta->where('user_id', $filtros['user_id']);
+    }
+
+    if (!empty($filtros['data_inicio'])) {
+        $consulta->whereDate(
+            'created_at', '>=', $filtros['data_inicio']
+        );
+    }
+
+    if (!empty($filtros['data_fim'])) {
+        $consulta->whereDate(
+            'created_at', '<=', $filtros['data_fim']
+        );
+    }
+
+    $movimentacoes = $consulta
         ->orderBy('created_at', 'desc')
         ->orderBy('id', 'desc')
         ->get();
 
-    return view('movimentacoes.index', compact('movimentacoes'));
+    $produtos = Produto::orderBy('nome')->get();
+
+    $usuarios = User::orderBy('name')->get();
+
+    return view('movimentacoes.index', compact(
+        'movimentacoes',
+        'produtos',
+        'usuarios'
+    ));
 }
 
     /**

@@ -4,6 +4,12 @@
     Cadastrar Categoria
 </a>
 
+<br>
+
+<a href="{{ route('dashboard') }}">
+    Voltar ao Dashboard
+</a>
+
 <hr>
 
 @if (session('sucesso'))

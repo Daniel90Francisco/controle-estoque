@@ -11,11 +11,63 @@ class ProdutoController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+public function index(Request $request)
 {
-    $produtos = Produto::all();
+    $filtros = $request->validate([
+        'busca' => 'nullable|string|max:255',
+        'categoria_id' => 'nullable|exists:categorias,id',
+        'ativo' => 'nullable|in:0,1',
+        'estoque' => 'nullable|in:normal,baixo,zerado'
+    ]);
 
-    return view('produtos.index', compact('produtos'));
+    $consulta = Produto::with('categoria');
+
+    if (!empty($filtros['busca'])) {
+        $busca = $filtros['busca'];
+
+        $consulta->where(function ($query) use ($busca) {
+            $query->where('nome', 'like', '%' . $busca . '%')
+                ->orWhere('codigo', 'like', '%' . $busca . '%');
+        });
+    }
+
+    if (!empty($filtros['categoria_id'])) {
+        $consulta->where('categoria_id', $filtros['categoria_id']);
+    }
+
+    if (isset($filtros['ativo'])) {
+        $consulta->where('ativo', $filtros['ativo']);
+    }
+
+    if (!empty($filtros['estoque'])) {
+        switch ($filtros['estoque']) {
+            case 'normal':
+                $consulta->whereColumn(
+                    'quantidade', '>', 'estoque_minimo'
+                );
+                break;
+
+            case 'baixo':
+                $consulta->where('quantidade', '>', 0)
+                    ->whereColumn(
+                        'quantidade', '<=', 'estoque_minimo'
+                    );
+                break;
+
+            case 'zerado':
+                $consulta->where('quantidade', 0);
+                break;
+        }
+    }
+
+    $produtos = $consulta->orderBy('nome')->get();
+
+    $categorias = Categoria::orderBy('nome')->get();
+
+    return view('produtos.index', compact(
+        'produtos',
+        'categorias'
+    ));
 }
 
     /**
